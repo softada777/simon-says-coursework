@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom' // Для перехода назад
+
 import { SignalPanel, ProgressIndicator } from '@my-app/ui-library'
+import { useNavigate } from 'react-router-dom' // Для перехода назад
+
 import type { SignalColor } from '@my-app/ui-library'
 // Импортируем стили (возможно, их придется немного поправить)
 import '../App.css' 
@@ -29,17 +31,20 @@ export default function GamePage() {
         setActiveColor(sequence[i])
         setTimeout(() => setActiveColor(null), 300)
         i++
+
         if (i >= sequence.length) {
           clearInterval(interval)
           setTimeout(() => setIsShowing(false), 400)
         }
       }, 600)
+
       return () => clearInterval(interval)
     }
   }, [isShowing, sequence])
 
   const startGame = () => {
     const newSequence = [getRandomColor()]
+
     setSequence(newSequence)
     setUserSequence([])
     setLevel(1)
@@ -55,10 +60,12 @@ export default function GamePage() {
     if (color !== sequence[currentStepIndex]) {
       setGameStatus('gameover')
       const newRecord = Math.max(record, sequence.length - 1)
+
       setRecord(newRecord)
       
       // Сохраняем рекорд в LocalStorage для страницы статистики
       const savedStats = JSON.parse(localStorage.getItem('simon_stats') || '[]')
+
       savedStats.push({ date: new Date().toLocaleString(), score: newRecord })
       localStorage.setItem('simon_stats', JSON.stringify(savedStats))
       
@@ -71,6 +78,7 @@ export default function GamePage() {
       setTimeout(() => {
         setLevel(prev => prev + 1)
         const nextSequence = [...sequence, getRandomColor()]
+
         setSequence(nextSequence)
         setUserSequence([])
         setIsShowing(true)
