@@ -30,16 +30,16 @@ export default defineConfig([
   }, {
     rules: {
       "indent": ["error", 2],
-      'semi': ['error', 'never'],// Правильный порядок импортов
+      'semi': ['error', 'never'],
       'import/order': ['error', {
         'groups': [
-          'builtin',    // Встроенные модули (path, fs и т.д.)
-          'external',   // Внешние зависимости (react, lodash и т.д.)
-          'internal',   // Внутренние модули (алиасы и т.д.)
-          ['parent', 'sibling'], // Родительские и соседние директории
-          'index',      // index файлы
-          'object',     // Object imports
-          'type'        // Type imports
+          'builtin',    
+          'external',   
+          'internal',   
+          ['parent', 'sibling'], 
+          'index',      
+          'object',     
+          'type'        
         ],
         'pathGroups': [
           {
@@ -59,7 +59,7 @@ export default defineConfig([
           caseInsensitive: true
         }
       }],      
-      // Запрет лишних переносов
+
       'no-multiple-empty-lines': ['error', {
         max: 1,        // максимум 1 пустая строка подряд
         maxEOF: 0,     // не допускать пустых строк в конце файла
