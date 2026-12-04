@@ -1,15 +1,25 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import { SignalPanel, ProgressIndicator } from '@my-app/ui-library'
-import { useNavigate } from 'react-router-dom' // Для перехода назад
+import { useNavigate, useSearchParams } from 'react-router-dom' 
+
+import { playSound } from '../game/timing'
 
 import type { SignalColor } from '@my-app/ui-library'
-// Импортируем стили (возможно, их придется немного поправить)
 import '../App.css' 
 
 const COLORS: SignalColor[] = ['red', 'green', 'blue', 'yellow']
 
 export default function GamePage() {
+  const [searchParams] = useSearchParams()
+  const difficulty = searchParams.get('difficulty') || 'easy'
+
+  const config = {
+    easy: { startLength: 1, speed: 800 },
+    medium: { startLength: 3, speed: 600 },
+    hard: { startLength: 5, speed: 400 },
+  }[difficulty as 'easy' | 'medium' | 'hard'] || { startLength: 1, speed: 800 }
+
   const [sequence, setSequence] = useState<SignalColor[]>([])
   const [userSequence, setUserSequence] = useState<SignalColor[]>([])
   const [isShowing, setIsShowing] = useState(false)
@@ -19,7 +29,7 @@ export default function GamePage() {
   const [gameStatus, setGameStatus] = useState<'idle' | 'playing' | 'gameover'>('idle')
   
   const navigate = useNavigate()
-
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null) 
   const getRandomColor = (): SignalColor => {
     return COLORS[Math.floor(Math.random() * COLORS.length)]
   }
@@ -28,22 +38,38 @@ export default function GamePage() {
     if (isShowing && sequence.length > 0) {
       let i = 0
       const interval = setInterval(() => {
-        setActiveColor(sequence[i])
-        setTimeout(() => setActiveColor(null), 300)
+        const currentColor = sequence[i]
+        
+        // 1. Включаем подсветку и звук
+        setActiveColor(currentColor)
+        playSound(currentColor) 
+        
+        // 2. Ставим таймер на выключение подсветки
+        timerRef.current = setTimeout(() => setActiveColor(null), 300)
+        
         i++
 
         if (i >= sequence.length) {
           clearInterval(interval)
-          setTimeout(() => setIsShowing(false), 400)
+          timerRef.current = setTimeout(() => setIsShowing(false), 400)
         }
-      }, 600)
+      }, config.speed)
 
-      return () => clearInterval(interval)
+      // Очистка при выходе
+      return () => {
+        clearInterval(interval)
+
+        if (timerRef.current) {
+          clearTimeout(timerRef.current)
+          timerRef.current = null
+        }
+      }
     }
-  }, [isShowing, sequence])
+  }, [isShowing, sequence, config.speed])
 
   const startGame = () => {
-    const newSequence = [getRandomColor()]
+    playSound('red') 
+    const newSequence = Array.from({ length: config.startLength }, () => getRandomColor())
 
     setSequence(newSequence)
     setUserSequence([])
@@ -60,8 +86,13 @@ export default function GamePage() {
     if (color !== sequence[currentStepIndex]) {
       setGameStatus('gameover')
       const newRecord = Math.max(record, sequence.length - 1)
-
+      
       setRecord(newRecord)
+
+      // Отменяем запланированный переход на следующий уровень
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+      }
       
       // Сохраняем рекорд в LocalStorage для страницы статистики
       const savedStats = JSON.parse(localStorage.getItem('simon_stats') || '[]')

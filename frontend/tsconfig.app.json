@@ -5,7 +5,7 @@
     "useDefineForClassFields": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "types": ["jest", "vite/client"],
+    "types": ["jest", "node", "vite/client", "@testing-library/jest-dom"],
     "skipLibCheck": true,
     "isolatedModules": true,
     "esModuleInterop": true,
