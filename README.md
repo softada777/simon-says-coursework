@@ -41,6 +41,7 @@ npm run test
 npm run test:coverage
 ```
 
+
 ## Скриншоты работы
 
 ### Главная страница
