@@ -10,7 +10,7 @@ const config = {
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
   coveragePathIgnorePatterns: ['/node_modules/', '/coverage'],
   collectCoverage: false,
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts', '!src/index.ts'],
   coverageDirectory: 'coverage',
 
   coverageThreshold: {

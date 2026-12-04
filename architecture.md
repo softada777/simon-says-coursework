@@ -43,6 +43,8 @@
 ## Компоненты
 - `SignalPanel`: пропсы `activeColor`, `disabled`, `onColorClick`.
 - `ProgressIndicator`: пропсы `level`, `sequenceLength`, `record`.
+- `Button`: пропсы `variant`, `size`, `type`, `disabled`, `onClick`, `children` (базовая кнопка).
+- `Card`: (если оставила) контейнер для контента.
 
 ## Использование библиотеки
 Основное приложение `frontend` подключает библиотеку через зависимость `"@my-app/ui-library": "file:../ui-library"`. Компоненты импортируются по имени пакета. Стили библиотеки подключаются в `main.tsx`.
