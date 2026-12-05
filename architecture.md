@@ -36,7 +36,7 @@
 - React (v19.3.0) и React DOM (v19.3.0) — компонентный интерфейс.
 - React Router DOM (v7.18.7) — маршрутизация.
 - TypeScript (v5.9.3) — строгая типизация (правило `any` запрещено).
-- Vite (v7.1.11 во frontend, v7.1.7 в ui-library) — сборщик проекта.
+- Vite (v7.1.11 во frontend, v7.1.11 в ui-library) — сборщик проекта.
 - Jest (v30.2.0) + React Testing Library (v16.3.0) — тестирование.
 - ESLint (v9.36.0) — линтинг.
 
@@ -44,7 +44,6 @@
 - `SignalPanel`: пропсы `activeColor`, `disabled`, `onColorClick`.
 - `ProgressIndicator`: пропсы `level`, `sequenceLength`, `record`.
 - `Button`: пропсы `variant`, `size`, `type`, `disabled`, `onClick`, `children` (базовая кнопка).
-- `Card`: (если оставила) контейнер для контента.
 
 ## Использование библиотеки
 Основное приложение `frontend` подключает библиотеку через зависимость `"@my-app/ui-library": "file:../ui-library"`. Компоненты импортируются по имени пакета. Стили библиотеки подключаются в `main.tsx`.
