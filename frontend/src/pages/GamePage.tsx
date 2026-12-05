@@ -28,8 +28,12 @@ export default function GamePage() {
   const [record, setRecord] = useState(0)
   const [gameStatus, setGameStatus] = useState<'idle' | 'playing' | 'gameover'>('idle')
   
+  // Новое состояние для блокировки ввода между раундами
+  const [isTransitioning, setIsTransitioning] = useState(false)
+
   const navigate = useNavigate()
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null) 
+
   const getRandomColor = (): SignalColor => {
     return COLORS[Math.floor(Math.random() * COLORS.length)]
   }
@@ -37,15 +41,16 @@ export default function GamePage() {
   useEffect(() => {
     if (isShowing && sequence.length > 0) {
       let i = 0
+      
+      const currentSpeed = Math.max(300, config.speed - (level * 30))
+
       const interval = setInterval(() => {
         const currentColor = sequence[i]
         
-        // 1. Включаем подсветку и звук
         setActiveColor(currentColor)
         playSound(currentColor) 
         
-        // 2. Ставим таймер на выключение подсветки
-        timerRef.current = setTimeout(() => setActiveColor(null), 300)
+        timerRef.current = setTimeout(() => setActiveColor(null), currentSpeed - 50)
         
         i++
 
@@ -53,9 +58,8 @@ export default function GamePage() {
           clearInterval(interval)
           timerRef.current = setTimeout(() => setIsShowing(false), 400)
         }
-      }, config.speed)
+      }, currentSpeed)
 
-      // Очистка при выходе
       return () => {
         clearInterval(interval)
 
@@ -65,7 +69,7 @@ export default function GamePage() {
         }
       }
     }
-  }, [isShowing, sequence, config.speed])
+  }, [isShowing, sequence, config.speed, level]) // Добавили level в зависимости
 
   const startGame = () => {
     playSound('red') 
@@ -76,28 +80,33 @@ export default function GamePage() {
     setLevel(1)
     setGameStatus('playing')
     setIsShowing(true)
+    setIsTransitioning(false)
   }
 
   const handleColorClick = (color: SignalColor) => {
-    if (isShowing || gameStatus !== 'playing') return
+    if (isShowing || gameStatus !== 'playing' || isTransitioning) return
+    
     const newUserSeq = [...userSequence, color]
     const currentStepIndex = newUserSeq.length - 1
 
     if (color !== sequence[currentStepIndex]) {
       setGameStatus('gameover')
-      const newRecord = Math.max(record, sequence.length - 1)
+      
+      // Очки за партию = текущий пройденный уровень минус 1 (если проиграл на 1-м, то 0 очков)
+      const currentScore = level - 1
+      const newRecord = Math.max(record, currentScore)
       
       setRecord(newRecord)
+      setIsTransitioning(false)
 
-      // Отменяем запланированный переход на следующий уровень
       if (timerRef.current) {
         clearTimeout(timerRef.current)
       }
       
-      // Сохраняем рекорд в LocalStorage для страницы статистики
+      // Сохраняем результат ИМЕННО этой партии (currentScore)
       const savedStats = JSON.parse(localStorage.getItem('simon_stats') || '[]')
 
-      savedStats.push({ date: new Date().toLocaleString(), score: newRecord })
+      savedStats.push({ date: new Date().toLocaleString(), score: currentScore })
       localStorage.setItem('simon_stats', JSON.stringify(savedStats))
       
       return
@@ -105,21 +114,26 @@ export default function GamePage() {
 
     setUserSequence(newUserSeq)
 
+    // Если пользователь прошел всю последовательность
     if (newUserSeq.length === sequence.length) {
-      setTimeout(() => {
+      setIsTransitioning(true) // Блокируем кнопки, чтобы нельзя было спамить
+      
+      if (timerRef.current) clearTimeout(timerRef.current)
+
+      timerRef.current = setTimeout(() => {
         setLevel(prev => prev + 1)
         const nextSequence = [...sequence, getRandomColor()]
 
         setSequence(nextSequence)
         setUserSequence([])
         setIsShowing(true)
+        setIsTransitioning(false) // Разблокируем для показа следующего раунда
       }, 1000)
     }
   }
 
   return (
     <div className="game-container">
-      {/* Кнопка возврата на главную */}
       <button className="back-btn" onClick={() => navigate('/')}>← На главную</button>
       
       <h1>Simon Says</h1>
@@ -134,7 +148,8 @@ export default function GamePage() {
 
       <SignalPanel
         activeColor={activeColor}
-        disabled={isShowing || gameStatus !== 'playing'}
+        // Блокируем, если идет показ, игра окончена или переход между раундами
+        disabled={isShowing || gameStatus !== 'playing' || isTransitioning}
         onColorClick={handleColorClick}
       />
 

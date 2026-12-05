@@ -1,7 +1,7 @@
-// Функция для создания короткого звукового сигнала (WAV) в виде base64
+// Функция для создания короткого звукового сигнала (WAV) 
 const createBeepWav = (frequency: number): string => {
   const sampleRate = 44100
-  const duration = 0.15 // 150 мс
+  const duration = 0.15
   const numSamples = Math.floor(sampleRate * duration)
   const buffer = new ArrayBuffer(44 + numSamples * 2)
   const view = new DataView(buffer)
@@ -30,7 +30,6 @@ const createBeepWav = (frequency: number): string => {
 
   for (let i = 0; i < numSamples; i++) {
     const t = i / sampleRate
-    // Плавное затухание, чтобы не было щелчков
     const envelope = Math.exp(-t * 15) 
     const sample = Math.sin(2 * Math.PI * frequency * t) * volume * envelope
 
@@ -47,15 +46,13 @@ const createBeepWav = (frequency: number): string => {
   return 'data:audio/wav;base64,' + window.btoa(binary)
 }
 
-// Генерируем звуки для каждого цвета (разные частоты)
 const sounds: Record<string, string> = {
-  red: createBeepWav(261.63),    // До
-  green: createBeepWav(329.63),  // Ми
-  blue: createBeepWav(392.00),   // Соль
-  yellow: createBeepWav(523.25), // До (высокая)
+  red: createBeepWav(261.63),
+  green: createBeepWav(329.63),
+  blue: createBeepWav(392.00),
+  yellow: createBeepWav(523.25),
 }
 
-// Кэшируем аудиоэлементы
 const audioPool: Record<string, HTMLAudioElement> = {}
 
 export const playSound = (color: string) => {
@@ -69,7 +66,7 @@ export const playSound = (color: string) => {
 
     audio.currentTime = 0
     audio.play().catch(() => {
-      // Игнорируем блокировку браузера, если пользователь еще не кликнул
+      // Игнорируем блокировку браузера
     })
   } catch (e) {
     console.warn('Ошибка звука:', e)
