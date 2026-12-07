@@ -39,6 +39,7 @@
 - Vite (v7.1.11 во frontend, v7.1.11 в ui-library) — сборщик проекта.
 - Jest (v30.2.0) + React Testing Library (v16.3.0) — тестирование.
 - ESLint (v9.36.0) — линтинг.
+- @types/node (v26.6.4) — типы Node.js для конфигурации сборки.
 
 ## Компоненты
 - `SignalPanel`: пропсы `activeColor`, `disabled`, `onColorClick`.
