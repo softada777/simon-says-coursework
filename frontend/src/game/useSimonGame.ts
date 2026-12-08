@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 
-import { saveGameResult } from './storage'
+import { getGameResults, saveGameResult } from './storage'
 import { playSound } from './timing'
 
 import type { SignalColor } from '@my-app/ui-library'
@@ -23,7 +23,12 @@ export const useSimonGame = (difficulty: Difficulty) => {
   const [isShowing, setIsShowing] = useState(false)
   const [activeColor, setActiveColor] = useState<SignalColor | null>(null)
   const [level, setLevel] = useState(1)
-  const [record, setRecord] = useState(0)
+  
+  // Загружаем лучший результат из истории при старте
+  const [record, setRecord] = useState(() =>
+    getGameResults().reduce((best, game) => Math.max(best, game.score), 0)
+  )
+  
   const [gameStatus, setGameStatus] = useState<'idle' | 'playing' | 'gameover'>('idle')
   const [isTransitioning, setIsTransitioning] = useState(false)
   
@@ -44,13 +49,21 @@ export const useSimonGame = (difficulty: Difficulty) => {
         setActiveColor(currentColor)
         playSound(currentColor)
         
-        timerRef.current = setTimeout(() => setActiveColor(null), currentSpeed - 50)
         i++
+        const isLast = i === sequence.length
 
-        if (i >= sequence.length) {
+        if (isLast) {
           clearInterval(interval)
-          timerRef.current = setTimeout(() => setIsShowing(false), 400)
         }
+
+        // Гасим подсветку. Если это был последний цвет, то одновременно открываем ввод
+        timerRef.current = setTimeout(() => {
+          setActiveColor(null)
+
+          if (isLast) {
+            setIsShowing(false)
+          }
+        }, currentSpeed - 50)
       }, currentSpeed)
 
       return () => {

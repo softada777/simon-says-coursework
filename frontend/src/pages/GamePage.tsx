@@ -6,8 +6,14 @@ import '../App.css'
 
 export default function GamePage() {
   const [searchParams] = useSearchParams()
-  const difficulty = (searchParams.get('difficulty') || 'easy') as Difficulty
   const navigate = useNavigate()
+
+  // Безопасно проверяем параметр сложности (защита от /game?difficulty=unknown)
+  const requestedDifficulty = searchParams.get('difficulty')
+  const difficulty: Difficulty =
+    requestedDifficulty === 'medium' || requestedDifficulty === 'hard'
+      ? requestedDifficulty
+      : 'easy'
 
   const {
     sequence,
