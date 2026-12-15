@@ -5,7 +5,7 @@ const config = {
   },
   moduleNameMapper: {
 
-    '^@my-app/ui-library$': '<rootDir>/node_modules/@my-app/ui-library/dist/index.js',
+    '^@my-app/ui-library$': '<rootDir>/../ui-library/dist/index.js',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],

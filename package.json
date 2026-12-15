@@ -1,0 +1,14 @@
+{
+  "name": "simon-says-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "ui-library",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces"
+  }
+}
